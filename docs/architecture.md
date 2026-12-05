@@ -41,7 +41,7 @@ Aucune action : Tailscale renégocie le chemin tout seul. Il n'y a pas de DNS dy
 
 | Panne | Détection | Réaction |
 |---|---|---|
-| PC éteint ou crash | Heartbeat quotidien du companion absent (le parent le remarque). Option : alerte e-mail native de Tailscale si disponible gratuitement, à évaluer | BIOS « power on after AC loss », services `enabled` au boot |
+| PC éteint ou crash | Heartbeat quotidien du companion absent (le parent le remarque). Option : alerte e-mail native de Tailscale si disponible gratuitement, à évaluer | BIOS « power on after AC loss », services OpenRC au runlevel `default` |
 | `tailscaled` arrêté ou déconnecté | companion : API locale en erreur ou `Self.Online=false` | Alerte parent |
 | Exit node non approuvé ou désactivé | companion : statut local (champ à identifier) | Alerte parent |
 | Clé expirée | Prévenu : expiration désactivée sur l'exit node et les appareils de la fille. Contrôle mensuel dans la console | Runbook |
@@ -53,4 +53,4 @@ Aucune action : Tailscale renégocie le chemin tout seul. Il n'y a pas de DNS dy
 - Policy en grants : la fille → `autogroup:internet` uniquement. Le parent → tout.
 - Révocation d'un appareil perdu : « Remove » dans la console d'admin.
 - Pas de port ouvert. Le companion écoute sur l'IP LAN du PC seulement.
-- Mises à jour : OS et tailscaled (APT, sécurité auto). Images Docker épinglées, mises à jour par runbook mensuel.
+- Mises à jour : OS et tailscaled via `apk upgrade` (runbook mensuel). Images Docker épinglées, mises à jour par runbook mensuel.

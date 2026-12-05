@@ -20,7 +20,7 @@ Règles connues des services (à revalider, elles changent) :
 | Contrainte | Valeur |
 |---|---|
 | Box | SFR Box 8, fibre. **IPv4 en CGNAT** (WAN `10.x.x.x`) → **aucune redirection de port possible**. IPv6 publique /56 |
-| Hôte maison | **PC Linux** allumé en permanence |
+| Hôte maison | **PC Alpine Linux** (OpenRC, pas de systemd) allumé en permanence, Docker installé |
 | Clients | **iPhone** uniquement (tablette hors périmètre). iOS = pas de filtrage par app : tunnel on/off manuel |
 | Réseaux côté fille | Surtout des box Orange (Wi-Fi stable), en France et en Europe |
 | Coût | **100 % gratuit, aucune carte bancaire**, pas d'abonnement caché |
@@ -46,7 +46,7 @@ Décision en vigueur : **ADR-0006** (Tailscale exit node, imposé par le CGNAT e
 
 | Composant | Rôle | Origine |
 |---|---|---|
-| `tailscaled` | Exit node : fait sortir le trafic de la fille par la connexion de la maison. Traverse le CGNAT, aucun port ouvert | Paquet officiel Tailscale pour Linux (natif, pas Docker), plan Personal gratuit |
+| `tailscaled` | Exit node : fait sortir le trafic de la fille par la connexion de la maison. Traverse le CGNAT, aucun port ouvert | Paquet `tailscale` Alpine community (natif, pas Docker, service OpenRC), plan Personal gratuit |
 | Policy Tailscale (grants) | La fille n'a accès qu'à `autogroup:internet` (pas au LAN ni aux autres nœuds) | Fichier versionné `infra/tailscale/policy.hujson`, appliqué dans la console |
 | `companion` | **Seul code maison.** Détecte les check-ins (octets par pair via l'API locale de tailscaled), rappelle la fille avant J+30, alerte le parent si quelque chose casse | Ce dépôt, `companion/` (Docker) |
 | ntfy.sh | Notifications push gratuites, sans compte | Service public (auto-hébergeable plus tard) |
@@ -63,7 +63,7 @@ Plan B (si Tailscale exige une CB, disparaît ou ne convient plus) : demander un
 6. **Zéro charge mentale pour la fille.** Une connexion unique, un interrupteur, des rappels clairs. Elle ne doit jamais avoir à débugger.
 7. **Le parent sait avant elle.** Toute panne (tailscaled down, exit node hors ligne, pas de check-in depuis X jours) produit une alerte ntfy au parent.
 8. **Reproductible.** Runbook d'installation Tailscale + `docker compose up -d` + `.env` = réinstallation complète en moins de 30 min sur un hôte neuf.
-9. **Versions épinglées.** Images Docker sans tag `latest`, pas de Watchtower. Exception documentée : `tailscaled` suit les mises à jour de sécurité du dépôt APT officiel.
+9. **Versions épinglées.** Images Docker sans tag `latest`, pas de Watchtower. Exception documentée : `tailscaled` suit les mises à jour du dépôt Alpine (`apk upgrade`, runbook mensuel).
 10. **Simple > élégant.** Un hôte, un compose, SQLite. Pas de Kubernetes, pas de microservices, pas de cloud payant.
 11. **Honnêteté du produit.** On n'aide pas à tromper au-delà du foyer réel : pas de spoofing GPS, pas de partage du tunnel hors foyer, pas d'usage pour contourner un géoblocage étranger. Les CGU des services restent la responsabilité du foyer.
 

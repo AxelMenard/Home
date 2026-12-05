@@ -3,12 +3,12 @@
 Format : `Txxx [P?] [Owner] Description — Done quand…`. `[P]` = parallélisable. `[HUMAIN]` = geste physique ou compte à créer par le parent (l'agent prépare la procédure). `[BLOQUÉ:Qn]` = attendre la réponse.
 
 ## Phase 0 — Prérequis
-- T001 [HUMAIN] Préciser la distribution Linux du PC (Q2) avec `cat /etc/os-release` — Done quand c'est écrit dans `docs/questions-ouvertes.md`.
+- T001 [HUMAIN] ~~Préciser la distribution~~ Fait : Alpine + Docker (Q2).
 - T002 [HUMAIN] Créer le tailnet (plan Personal) avec le compte du parent. Consigner le parcours et confirmer « aucune CB demandée » dans `acceptance.md` — Done quand la console est accessible et FR-005 confirmée.
-- T003 [P] [agent] Écrire `infra/runbooks/01-installation-exit-node.md` : dépôt officiel selon la distro, `tailscale up`, sysctl de forwarding, `--advertise-exit-node`, approbation console, expiration de clé désactivée, démarrage au boot — [BLOQUÉ:Q2] pour les commandes de la distro — Done quand le parent peut le suivre sans aide.
+- T003 [P] [agent] Écrire `infra/runbooks/01-installation-exit-node.md` : dépôt officiel selon la distro, `tailscale up`, sysctl de forwarding, `--advertise-exit-node`, approbation console, expiration de clé désactivée, démarrage au boot — **Brouillon Alpine fourni** (`infra/runbooks/01-installation-exit-node.md`), à valider en l'exécutant (T011) — Done quand le parent peut le suivre sans aide.
 
 ## Phase 1 — Exit node
-- T010 [agent] Écrire `infra/tailscale/sysctl-99-tailscale.conf` et `infra/tailscale/policy.hujson` (grants : fille → `autogroup:internet` ; parent → tout ; aucun secret) — Done quand la policy est validée par l'éditeur de la console (pas d'erreur de syntaxe).
+- T010 [agent] Écrire `infra/tailscale/policy.hujson` (sysctl déjà fourni) (grants : fille → `autogroup:internet` ; parent → tout ; aucun secret) — Done quand la policy est validée par l'éditeur de la console (pas d'erreur de syntaxe).
 - T011 [HUMAIN+agent] Exécuter le runbook 01 sur le PC — Done quand `tailscale status` montre le PC en ligne et l'exit node approuvé.
 
 ## Phase 2 — Appareils de la fille

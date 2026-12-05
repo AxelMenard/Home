@@ -13,7 +13,7 @@ Format : voir `specs/001-socle-vpn/tasks.md`. TDD : écrire le test avant le cod
 - T012 [P] [agent] `domain/health.py` + tests (snapshot périmé > 5 min, `BackendState` ≠ Running, exit node non annoncé, durée > 15 min avant alerte, alertes « résolu ») — Done quand US3 (volet santé) est couverte.
 
 ## Phase 2 — Adaptateurs et hôte
-- T019 [agent] [BLOQUÉ:Q2] Tâche périodique hôte : `infra/systemd/home-ts-status.service` + `.timer` (ou équivalent cron/OpenRC selon la distro) (écriture atomique du snapshot, dossier créé avec des droits restreints) et leur section dans `infra/runbooks/01-installation-exit-node.md` — Done quand le fichier se rafraîchit toutes les 60 s sur le PC.
+- T019 [agent] Tâche périodique hôte (Alpine, OpenRC) : script `infra/cron/home-ts-status` (écriture atomique, brouillon fourni) appelé chaque minute par `crond`, section 7 du runbook 01 — Done quand `/var/lib/home-companion/ts-status.json` se rafraîchit toutes les 60 s sur le PC.
 - T020 [HUMAIN+agent] Capturer des snapshots réels anonymisés (`tailscale status --json`) : fille hors ligne, connectée sans trafic, en streaming, après redémarrage de tailscaled. Documenter les noms de champs réels — Done quand 4 fixtures sont dans `tests/fixtures/` et le plan est corrigé si un champ diffère.
 - T021 [P] [agent] `adapters/tailscale_snapshot.py` + tests sur fixtures (absent, corrompu, périmé) — Done quand le parsing est testé.
 - T022 [P] [agent] `adapters/ntfy.py` (httpx, retry avec backoff, timeout) + tests avec un faux serveur — Done quand FR-006 est couverte.

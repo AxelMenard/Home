@@ -1,0 +1,10 @@
+#!/bin/sh
+# Instantané du statut Tailscale pour le companion (lecture seule, FR-009 de la spec 002).
+# Installé en /etc/periodic/... n'est PAS assez fréquent : à appeler depuis /etc/crontabs/root chaque minute :
+#   * * * * * /usr/local/bin/home-ts-status
+set -eu
+DIR=/var/lib/home-companion
+mkdir -p "$DIR"
+chmod 755 "$DIR"
+tailscale status --json > "$DIR/ts-status.json.tmp"
+mv "$DIR/ts-status.json.tmp" "$DIR/ts-status.json"

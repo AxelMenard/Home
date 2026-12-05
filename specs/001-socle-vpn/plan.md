@@ -5,8 +5,8 @@ Réfs : ADR-0006 (principal), ADR-0001/0002 (plan B). Constitution I, II, III, V
 ## Stack
 | Élément | Choix | Justification |
 |---|---|---|
-| Hôte | PC Linux existant | Q2 |
-| VPN | `tailscaled` natif, dépôt APT/DNF officiel Tailscale | ADR-0006. Natif plutôt que Docker : routage et forwarding plus simples, mises à jour de sécurité via le gestionnaire de paquets |
+| Hôte | PC existant, **Alpine Linux** (OpenRC), Docker installé | Q2 |
+| VPN | `tailscaled` natif, paquet `tailscale` du dépôt Alpine community (`apk`) | ADR-0006. Natif plutôt que Docker : routage et forwarding plus simples, mises à jour de sécurité via le gestionnaire de paquets |
 | Exit node | `tailscale set --advertise-exit-node`, approuvé dans la console | Doc Tailscale « exit nodes » |
 | Forwarding | `net.ipv4.ip_forward=1`, `net.ipv6.conf.all.forwarding=1` dans `/etc/sysctl.d/99-tailscale.conf` | Requis pour un exit node Linux |
 | Policy | Grants : `group:famille-fille` → `autogroup:internet` ; parent → `*` | ADR-0006, US6 |
