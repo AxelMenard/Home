@@ -6,7 +6,7 @@ Détails : `docs/architecture.md`, décisions : `docs/adr/`, specs : `specs/`, p
 ## 1. Objectif
 
 Permettre à **une personne du foyer** (la fille, souvent en déplacement, surtout en France et en Europe) d'utiliser
-**YouTube Premium Famille (priorité 1)** et **Netflix (priorité 2)** depuis son téléphone et sa tablette,
+**YouTube Premium Famille (priorité 1)** et **Netflix (priorité 2)** depuis son téléphone (iPhone),
 en sortant sur Internet **par la connexion fibre de la maison**. Ainsi les contrôles « même foyer » des services la voient à la maison.
 
 Règles connues des services (à revalider, elles changent) :
@@ -21,7 +21,7 @@ Règles connues des services (à revalider, elles changent) :
 |---|---|
 | Box | SFR Box 8, fibre. **IPv4 en CGNAT** (WAN `10.x.x.x`) → **aucune redirection de port possible**. IPv6 publique /56 |
 | Hôte maison | **PC Linux** allumé en permanence |
-| Clients | **iPhone** (+ tablette, iPad présumé, à confirmer). iOS = pas de filtrage par app : tunnel on/off manuel |
+| Clients | **iPhone** uniquement (tablette hors périmètre). iOS = pas de filtrage par app : tunnel on/off manuel |
 | Réseaux côté fille | Surtout des box Orange (Wi-Fi stable), en France et en Europe |
 | Coût | **100 % gratuit, aucune carte bancaire**, pas d'abonnement caché |
 | Périmètre trafic | **Streaming uniquement** (YouTube, Netflix), pas tout le trafic |
@@ -32,7 +32,7 @@ Règles connues des services (à revalider, elles changent) :
 Décision en vigueur : **ADR-0006** (Tailscale exit node, imposé par le CGNAT et l'iPhone).
 
 ```
- iPhone / iPad (fille)                    Coordination Tailscale          Maison (fibre SFR, CGNAT)
+ iPhone (fille)                           Coordination Tailscale          Maison (fibre SFR, CGNAT)
  ┌──────────────────────┐                 (tiers, gratuit)               ┌───────────────────────────────┐
  │ App Tailscale        │◄──── clés ────►┌──────────────┐◄──── clés ────►│ PC Linux                      │
  │  exit node "maison"  │                └──────────────┘                │  ├ tailscaled (exit node)     │──► Internet

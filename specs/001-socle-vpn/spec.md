@@ -3,7 +3,7 @@
 **Statut** : Prêt pour implémentation — **Priorité** : P1 — **Décision** : ADR-0006 (Tailscale exit node)
 
 ## Pourquoi
-La fille perd l'accès à YouTube Premium Famille (et Netflix) quand elle n'est pas passée par la connexion de la maison depuis environ 30 jours. Elle doit pouvoir, de n'importe où (surtout en France et en Europe), faire sortir son trafic par la connexion de la maison, depuis son iPhone et sa tablette. La box est en CGNAT : aucun port ne peut être ouvert.
+La fille perd l'accès à YouTube Premium Famille (et Netflix) quand elle n'est pas passée par la connexion de la maison depuis environ 30 jours. Elle doit pouvoir, de n'importe où (surtout en France et en Europe), faire sortir son trafic par la connexion de la maison, depuis son iPhone. La box est en CGNAT : aucun port ne peut être ouvert.
 
 ## User stories
 

@@ -10,7 +10,7 @@ Réfs : ADR-0006 (principal), ADR-0001/0002 (plan B). Constitution I, II, III, V
 | Exit node | `tailscale set --advertise-exit-node`, approuvé dans la console | Doc Tailscale « exit nodes » |
 | Forwarding | `net.ipv4.ip_forward=1`, `net.ipv6.conf.all.forwarding=1` dans `/etc/sysctl.d/99-tailscale.conf` | Requis pour un exit node Linux |
 | Policy | Grants : `group:famille-fille` → `autogroup:internet` ; parent → `*` | ADR-0006, US6 |
-| Clients | App Tailscale iOS/iPadOS (App Store, gratuite) | — |
+| Clients | App Tailscale iOS (App Store, gratuite) | — |
 
 ## Arborescence cible
 ```

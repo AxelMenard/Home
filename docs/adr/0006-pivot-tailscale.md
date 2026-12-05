@@ -16,7 +16,7 @@
 
 ## Décision
 - Tailscale installé **nativement** (paquet officiel, pas Docker) sur le PC Linux, annoncé comme exit node, approuvé dans la console d'admin.
-- iPhone/iPad de la fille : app Tailscale, connectée avec son compte ou invitée dans le tailnet du parent (plan Personal : jusqu'à 6 utilisateurs). Usage : activer l'exit node « maison » pour regarder, le désactiver après.
+- iPhone de la fille : app Tailscale, **invitée dans le tailnet du parent** (Q6) (plan Personal : jusqu'à 6 utilisateurs). Usage : activer l'exit node « maison » pour regarder, le désactiver après.
 - **Expiration de clé désactivée** pour l'exit node et les appareils de la fille, sinon reconnexion forcée périodique (charge mentale).
 - **Policy (grants)** : les appareils de la fille n'ont droit qu'à `autogroup:internet` (sortie Internet via l'exit node), pas au LAN ni aux autres nœuds.
 - Aucun port ouvert sur la box. Pas de DDNS.

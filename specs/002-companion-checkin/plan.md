@@ -15,11 +15,11 @@ Réfs : ADR-0004, ADR-0006. Constitution I, III, V, VI, VII. Règles de code : `
 
 ## Accès aux stats Tailscale (moindre privilège, FR-009)
 Monter le socket de `tailscaled` dans le conteneur donnerait au companion le **contrôle** de tailscaled. On fait autrement :
-- Côté hôte, un **timer systemd** (toutes les 60 s) exécute `tailscale status --json > /var/lib/home-companion/ts-status.json.tmp && mv …` (écriture atomique). Fichiers versionnés : `infra/systemd/home-ts-status.service` et `.timer`.
+- Côté hôte, une tâche périodique (toutes les 60 s ; **timer systemd**, ou cron/OpenRC si la distro n'a pas systemd, cf. Q2) exécute `tailscale status --json > /var/lib/home-companion/ts-status.json.tmp && mv …` (écriture atomique). Fichiers versionnés : `infra/systemd/home-ts-status.service` et `.timer`.
 - Le companion monte ce dossier en **lecture seule** et lit l'instantané.
 - Fraîcheur : `mtime` du fichier > 5 min → considéré comme panne (tailscaled ou timer KO).
 - Champs utilisés (**noms à vérifier sur la version installée**, fixtures réelles en T020) : `BackendState`, `Self.Online`, `Self.ExitNodeOption` ou équivalent, et par pair (`Peer{}`) : `HostName`, `DNSName`, `Online`, `RxBytes`, `TxBytes`, `LastHandshake`.
-- Rattachement pair → personne : par `HostName` (convention `fille-iphone`, `fille-ipad`), mapping en config.
+- Rattachement pair → personne : par `HostName` (convention `fille-iphone`), mapping en config.
 
 ## Arborescence
 ```
