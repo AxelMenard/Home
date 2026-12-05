@@ -1,6 +1,6 @@
 # Constitution — Projet Home
 
-Version 1.0 — 2026-12-05. Toute spec, tout plan et tout code doivent la respecter. Une dérogation exige un ADR.
+Version 1.1 — 2026-12-05 (article III amendé par ADR-0006). Toute spec, tout plan et tout code doivent la respecter. Une dérogation exige un ADR.
 
 ## Articles
 
@@ -8,11 +8,11 @@ Version 1.0 — 2026-12-05. Toute spec, tout plan et tout code doivent la respec
 
 **II. Coût zéro.** Aucune dépendance (service, logiciel, API) ne peut exiger une carte bancaire ou un abonnement, même gratuit au départ.
 
-**III. Sécurité par défaut.** Un seul port entrant (UDP WireGuard). Aucune interface d'administration accessible depuis Internet. Une clé WireGuard par appareil, révocable individuellement. Aucun secret versionné.
+**III. Sécurité par défaut.** Aucun port entrant (Tailscale), au plus UDP WireGuard en plan B. Aucune interface d'administration accessible depuis Internet. Une identité (clé) par appareil, révocable individuellement. Aucun secret versionné.
 
 **IV. Périmètre minimal.** Seul le trafic des apps de streaming ciblées doit passer par la maison, quand la plateforme le permet. Sinon, le tunnel reste à activer à la demande.
 
-**V. Utilisatrice non technique.** Toute fonctionnalité côté fille se résume à : scanner un QR code, actionner un interrupteur, lire une notification. Une fonctionnalité qui exige plus est refusée.
+**V. Utilisatrice non technique.** Toute fonctionnalité côté fille se résume à : se connecter une fois, actionner un interrupteur, lire une notification. Une fonctionnalité qui exige plus est refusée.
 
 **VI. Observabilité.** Chaque mode de panne connu a une détection automatique et une alerte au parent.
 

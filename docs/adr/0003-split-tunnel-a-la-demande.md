@@ -1,6 +1,6 @@
 # ADR-0003 — Tunnel à la demande, limité aux apps de streaming
 
-**Statut** : Accepté — 2026-12-05
+**Statut** : Accepté, amendé par ADR-0006 — 2026-12-05
 
 ## Contexte
 Le demandeur veut que seul le streaming (YouTube, Netflix) passe par la maison. La fille gère l'activation elle-même.

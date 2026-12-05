@@ -1,6 +1,6 @@
 # Plan 002 — Companion
 
-Réfs : ADR-0004, 0005. Constitution I, V, VI, VII. Règles de code : `CLAUDE.md` §5.
+Réfs : ADR-0004, ADR-0006. Constitution I, III, V, VI, VII. Règles de code : `CLAUDE.md` §5.
 
 ## Stack
 | Élément | Choix | Justification |
@@ -10,9 +10,16 @@ Réfs : ADR-0004, 0005. Constitution I, V, VI, VII. Règles de code : `CLAUDE.md
 | Planif | Boucle asyncio interne (tick toutes les 60 s) | Évite une dépendance (APScheduler non nécessaire) |
 | Stockage | SQLite (`sqlite3` stdlib) | CLAUDE.md §4 principe 10 (simple) |
 | HTTP sortant | `httpx` | ntfy |
-| DNS | `socket.getaddrinfo` / `dnspython` si nécessaire | Comparaison DNS/IP |
-| IP publique | Requête HTTPS vers un service « what is my IP » configurable (défaut `https://ifconfig.me`), 2 sources de repli | Pas d'API box fiable |
+| Config | `pydantic-settings` | Validation des variables d'env |
 | Qualité | uv, pytest, ruff, mypy --strict | CLAUDE.md §5 |
+
+## Accès aux stats Tailscale (moindre privilège, FR-009)
+Monter le socket de `tailscaled` dans le conteneur donnerait au companion le **contrôle** de tailscaled. On fait autrement :
+- Côté hôte, un **timer systemd** (toutes les 60 s) exécute `tailscale status --json > /var/lib/home-companion/ts-status.json.tmp && mv …` (écriture atomique). Fichiers versionnés : `infra/systemd/home-ts-status.service` et `.timer`.
+- Le companion monte ce dossier en **lecture seule** et lit l'instantané.
+- Fraîcheur : `mtime` du fichier > 5 min → considéré comme panne (tailscaled ou timer KO).
+- Champs utilisés (**noms à vérifier sur la version installée**, fixtures réelles en T020) : `BackendState`, `Self.Online`, `Self.ExitNodeOption` ou équivalent, et par pair (`Peer{}`) : `HostName`, `DNSName`, `Online`, `RxBytes`, `TxBytes`, `LastHandshake`.
+- Rattachement pair → personne : par `HostName` (convention `fille-iphone`, `fille-ipad`), mapping en config.
 
 ## Arborescence
 ```
@@ -20,45 +27,44 @@ companion/
   pyproject.toml
   Dockerfile               # image non-root, multi-stage
   src/companion/
-    config.py              # pydantic-settings, toutes les variables, valeurs par défaut
+    config.py
     domain/
-      models.py            # Person, Peer, PeerSample, CheckIn, Alert
+      models.py            # Person, Device, StatsSample, CheckIn, Notification, Alert
       checkin.py           # detect_checkins(samples, window, min_bytes) -> list[CheckIn]
       deadlines.py         # evaluate(person, now) -> list[Notification]   (pur)
-      health.py            # evaluate_health(state, now) -> list[Alert]    (pur)
-      ports.py             # Protocols : PeerStatsSource, Notifier, Store, Clock, PublicIpSource, DnsResolver
+      health.py            # evaluate_health(snapshot_meta, now) -> list[Alert]  (pur)
+      ports.py             # Protocols : StatsSource, Notifier, Store, Clock
     adapters/
-      wg_dump.py           # PeerStatsSource via `wg show <iface> dump`
-      tailscale_status.py  # PeerStatsSource plan B (stub, ADR-0005)
-      ntfy.py              # Notifier
-      sqlite_store.py      # Store
-      public_ip.py, dns.py
+      tailscale_snapshot.py  # StatsSource : lit ts-status.json (principal)
+      wg_dump.py             # StatsSource plan B : stub NotImplementedError → ADR-0001
+      ntfy.py
+      sqlite_store.py
     app/
-      main.py              # FastAPI + lancement de la boucle
+      main.py              # FastAPI : /, /api/status, /healthz
       loop.py              # tick : collecte → domaine → notifications → persistance
       templates/status.html
   tests/
-    fixtures/wg_dump_*.txt
+    fixtures/ts_status_*.json   # réels, anonymisés
     unit/ (domaine, 100 %)
     adapters/
+infra/
+  compose.yaml             # service companion, port lié à l'IP LAN, volume ro du snapshot
+  systemd/home-ts-status.{service,timer}
 ```
 
-## Accès aux stats WireGuard
-Le conteneur companion tourne avec `network_mode: "service:wg-easy"` et `cap_add: [NET_ADMIN]`, et embarque `wireguard-tools` pour exécuter `wg show <iface> dump`, en lecture seule. Le nom d'interface est configurable (`WG_INTERFACE`). Conséquence : la page d'état est servie sur un port du namespace wg-easy, lié à l'IP LAN de l'hôte dans le compose (pas 0.0.0.0 public : la box n'expose que l'UDP 51820).
-Alternative si ça pose problème : lire l'API HTTP de wg-easy. À éviter, elle dépend de la version.
-
 ## Algorithme de check-in (domaine)
-- Chaque tick : un échantillon `(peer_pubkey, ts, rx_bytes_total, tx_bytes_total, latest_handshake)`. Ici `rx/tx` = compteurs côté serveur. Le trafic descendant vers la fille correspond à **tx côté serveur** ; vérifier le sens et le documenter dans le test.
-- Delta = `max(0, total_t - total_t-1)`. Si le compteur diminue (reset), le delta repart de `total_t` (FR-005).
+- Chaque tick : un `StatsSample(device, ts, rx_total, tx_total, last_handshake)`.
+- Volume = delta de `rx + tx` (côté exit node, les deux sens comptent ; la vidéo vers la fille domine). Delta = `max(0, total_t - total_t-1)`. Si le total diminue (reset), le delta vaut `total_t` (FR-005).
 - Check-in si la somme des deltas sur `CHECKIN_WINDOW` ≥ `CHECKIN_MIN_BYTES`. Un check-in par personne et par fenêtre au maximum.
-- Rétention des échantillons : 48 h (purge).
+- **Limite connue** : `RxBytes`/`TxBytes` comptent tout le trafic avec ce pair, pas seulement l'exit node. En pratique la fille n'utilise pas d'autre service du PC (policy : Internet seulement), donc c'est acceptable.
+- Rétention des échantillons : 48 h.
 
 ## Notifications
-- Clé d'idempotence `(person, kind, cycle_id)`, avec `cycle_id` = timestamp du dernier check-in. Stockée avant l'envoi et marquée envoyée après succès. Réessai au tick suivant tant que ce n'est pas marqué.
-- Topics : `NTFY_TOPIC_<PERSON>` et `NTFY_TOPIC_PARENT`, en secrets `.env`.
-- Messages en français, courts, avec une action claire.
+- Clé d'idempotence `(person, kind, cycle_id)`, avec `cycle_id` = timestamp du dernier check-in. Stockée avant l'envoi, marquée envoyée après succès, réessai au tick suivant.
+- Topics : `NTFY_TOPIC_<PERSON>` et `NTFY_TOPIC_PARENT` (secrets `.env`). `NTFY_BASE_URL` configurable (défaut `https://ntfy.sh`).
+- Messages en français, courts, avec une action : « Active "maison" dans Tailscale et lance 1 min de YouTube puis de Netflix ».
 
 ## Tests clés
-- Domaine : seuils exacts (J+19 23:59 → rien ; J+20 → doux), passage de cycle après check-in, compteurs reset, plusieurs appareils pour une personne, fenêtre glissante.
-- Adaptateur wg : parsing des fixtures réelles (à capturer en 001 avec les clés anonymisées).
+- Domaine : seuils exacts (J+19 23:59 → rien ; J+20 → doux), nouveau cycle après check-in, reset des compteurs, multi-appareils, fenêtre glissante.
+- Adaptateur : parsing des fixtures réelles, fichier absent, JSON corrompu, fichier périmé.
 - Intégration : boucle avec horloge simulée sur 31 jours → séquence exacte de notifications.

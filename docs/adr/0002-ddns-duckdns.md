@@ -1,6 +1,6 @@
 # ADR-0002 — DDNS DuckDNS + ddns-updater
 
-**Statut** : Accepté — 2026-12-05
+**Statut** : Remplacé par ADR-0006 (conservé comme plan B) — 2026-12-05
 
 ## Contexte
 L'IP publique SFR n'est pas fixe. Les profils WireGuard des appareils de la fille doivent pointer vers un nom stable.

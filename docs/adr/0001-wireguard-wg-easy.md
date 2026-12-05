@@ -1,6 +1,6 @@
 # ADR-0001 — WireGuard auto-hébergé via wg-easy
 
-**Statut** : Accepté — 2026-12-05
+**Statut** : Remplacé par ADR-0006 (conservé comme plan B) — 2026-12-05
 
 ## Contexte
 Il faut que le trafic streaming de la fille sorte par l'IP résidentielle SFR de la maison. Contraintes : gratuit, sans CB, redirection de port IPv4 a priori possible, utilisatrice non technique.

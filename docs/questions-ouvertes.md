@@ -1,9 +1,10 @@
 # Questions ouvertes
 
-| # | Question | Impact | Comment vérifier |
+| # | Question | Réponse / statut | Impact |
 |---|---|---|---|
-| Q1 | OS du téléphone et de la tablette : iOS/iPadOS ou Android ? | Android : tunnel limité à YouTube/Netflix (« Include only »). iOS : interrupteur manuel, tout le trafic passe pendant que c'est activé | Regarder les appareils |
-| Q2 | OS du PC allumé en permanence ? | Linux : on l'utilise. Windows/macOS : Raspberry Pi dédié recommandé (ADR-0001) | — |
-| Q3 | La Box 8 a-t-elle une IPv4 publique dédiée (pas de CGNAT) ? | Si CGNAT : demander l'IPv4 « full-stack » au service client SFR, ou plan B Tailscale (ADR-0005) | Comparer l'IP WAN affichée dans l'interface de la box avec celle de https://ifconfig.me. Identiques → OK |
-| Q4 | Qui est « gestionnaire » de YouTube Premium Famille et de Netflix ? Le compte de la fille est-il membre de la famille YouTube ? | Le check-in doit être fait par **son** compte, sur **ses** appareils | Paramètres YouTube > Famille |
-| Q5 | YouTube utilise-t-il le GPS du téléphone pour le check-in ? | Si oui, le tunnel peut ne pas suffire. On ne falsifie pas le GPS (constitution IX). Solution de repli : check-in physique lors des retours à la maison | Test réel (tâche T015 de 001) |
+| Q1 | OS des appareils de la fille ? | **iPhone** (2026-12-05). Tablette : iPad présumé, **à confirmer** | Pas de filtrage par app → exit node on/off manuel (ADR-0006) |
+| Q2 | OS du PC allumé en permanence ? | **Linux** (2026-12-05). Distribution exacte **à préciser** (Debian/Ubuntu/Fedora…) pour le runbook | Hôte = ce PC, pas d'achat |
+| Q3 | IPv4 publique dédiée ? | **Non : CGNAT** (IPv4 WAN `10.x.x.x`, IPv6 publique /56) (2026-12-05) | Pivot Tailscale (ADR-0006) |
+| Q4 | Qui gère YouTube Premium Famille et Netflix ? Le compte de la fille est-il membre de la famille YouTube ? | Ouvert | Le check-in doit être fait par **son** compte, sur **ses** appareils |
+| Q5 | YouTube utilise-t-il la localisation de l'iPhone pour le check-in ? | Ouvert, à observer (001-T015) | Si oui, le tunnel peut ne pas suffire. On ne falsifie pas la localisation (constitution IX). Repli : check-in physique au retour |
+| Q6 | La fille aura-t-elle son propre compte Tailscale (Apple/Google), ou sera-t-elle invitée dans le tailnet du parent ? | Ouvert. Recommandé : **invitée** dans le tailnet du parent, connexion avec son identifiant Apple ou Google | Policy et révocation gérées par le parent |

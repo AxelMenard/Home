@@ -24,3 +24,11 @@
 
 ## Méthode
 - GitHub Spec Kit (Spec-Driven Development) : https://github.github.com/spec-kit/index.html , https://developer.microsoft.com/blog/spec-driven-development-spec-kit/
+
+## Ajouts après le pivot ADR-0006
+- CGNAT : l'IPv4 WAN `10.x.x.x` appartient aux plages privées (RFC 1918) : https://www.rfc-editor.org/rfc/rfc1918
+- Tailscale, exemples de grants (`autogroup:internet` pour l'usage d'un exit node) : https://tailscale.com/docs/reference/examples/grants
+- Tailscale, syntaxe du fichier de policy : https://tailscale.com/docs/reference/syntax/policy-file
+- Tailscale, configurer un exit node : https://tailscale.com/docs/features/exit-nodes/configure
+- Tailscale, expiration de clé désactivable par appareil : https://tailscale.com/blog/tagged-key-expiry
+- Tailscale, champs de statut par pair (`RxBytes`, `TxBytes`, `LastHandshake`) : https://pkg.go.dev/tailscale.com/ipn/ipnstate

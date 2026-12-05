@@ -1,6 +1,6 @@
 # ADR-0004 — Check-in détecté passivement + rappels ntfy
 
-**Statut** : Accepté — 2026-12-05
+**Statut** : Accepté, amendé par ADR-0006 — 2026-12-05
 
 ## Contexte
 Le vrai risque n'est pas technique : c'est d'**oublier** le check-in pendant plus de 30 jours (YouTube) ou un mois (Netflix). La fille ne doit rien avoir à déclarer (constitution V).

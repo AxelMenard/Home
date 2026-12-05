@@ -1,24 +1,22 @@
 # Architecture — vue détaillée
 
-Résumé et principes : `CLAUDE.md`. Ce document décrit les flux et les modes de panne.
+Résumé et principes : `CLAUDE.md`. Décision en vigueur : ADR-0006. Ce document décrit les flux et les modes de panne.
 
 ## Flux 1 — Regarder YouTube depuis l'extérieur
 
 ```mermaid
 sequenceDiagram
-    participant F as Téléphone fille (WireGuard)
-    participant D as DuckDNS
-    participant B as Box 8 SFR
-    participant W as wg-easy (hôte maison)
+    participant F as iPhone fille (Tailscale)
+    participant C as Coordination Tailscale
+    participant H as PC Linux maison (exit node)
     participant Y as YouTube / Netflix
-    F->>D: résout maison.duckdns.org
-    D-->>F: IP publique SFR actuelle
-    F->>B: handshake WireGuard UDP 51820
-    B->>W: NAT → hôte:51820
-    W-->>F: tunnel établi
-    F->>W: trafic de l'app YouTube (Include only)
-    W->>Y: requêtes sortant avec l'IP résidentielle SFR
+    F->>C: active l'exit node "maison"
+    C-->>F: clés et adresses du PC (aucun port ouvert, CGNAT traversé)
+    F->>H: tunnel WireGuard (direct, sinon relais DERP en HTTPS)
+    F->>H: tout le trafic de l'iPhone (iOS : pas de filtrage par app)
+    H->>Y: requêtes sortant comme la maison (IPv4 CGNAT SFR / IPv6 du foyer)
     Y-->>F: vidéo (via la maison)
+    Note over F: fin du visionnage → la fille coupe l'exit node
 ```
 
 ## Flux 2 — Cycle de check-in
@@ -34,26 +32,25 @@ stateDiagram-v2
     Alerte --> AJour: check-in détecté
 ```
 
-## Flux 3 — IP publique qui change
-1. SFR attribue une nouvelle IP.
-2. ddns-updater détecte et met à jour DuckDNS (en quelques minutes).
-3. Les clients WireGuard re-résolvent le nom à la reconnexion. Si le tunnel était actif, la fille le désactive puis le réactive (documenté dans son guide).
-4. Le companion vérifie la cohérence DNS ↔ IP et alerte le parent si l'écart dure plus de 30 min.
+Check-in présumé = assez d'octets échangés avec un appareil de la fille via l'exit node sur une fenêtre courte. Sur iOS, tout son trafic passe pendant ce temps. Le message de rappel demande donc explicitement de lancer YouTube **et** Netflix une minute.
+
+## Flux 3 — Changement d'IP ou de réseau
+Aucune action : Tailscale renégocie le chemin tout seul. Il n'y a pas de DNS dynamique à maintenir.
 
 ## Modes de panne
 
 | Panne | Détection | Réaction |
 |---|---|---|
-| Hôte éteint ou crash | Plus de heartbeat : le companion envoie un ping quotidien au topic parent, absence remarquée. Optionnel : service externe gratuit de type « dead man's switch », à évaluer sans CB | Redémarrage auto (`restart: unless-stopped`, BIOS « power on after AC loss ») |
-| Conteneur wg-easy down | companion : `wg show` échoue | Alerte parent |
-| DNS désynchronisé | companion : comparaison DNS/IP | Alerte parent |
-| Port non redirigé (box réinitialisée) | Non détectable de l'intérieur (pas de hairpin fiable) → test manuel depuis la 4G dans le runbook mensuel | Runbook box |
+| PC éteint ou crash | Heartbeat quotidien du companion absent (le parent le remarque). Option : alerte e-mail native de Tailscale si disponible gratuitement, à évaluer | BIOS « power on after AC loss », services `enabled` au boot |
+| `tailscaled` arrêté ou déconnecté | companion : API locale en erreur ou `Self.Online=false` | Alerte parent |
+| Exit node non approuvé ou désactivé | companion : statut local (champ à identifier) | Alerte parent |
+| Clé expirée | Prévenu : expiration désactivée sur l'exit node et les appareils de la fille. Contrôle mensuel dans la console | Runbook |
 | Check-in oublié | companion : échéances | Rappels fille puis alerte parent |
-| YouTube signale quand même (GPS ?) | La fille reçoit un mail de YouTube | Check-in physique au prochain retour. Retour d'expérience à consigner dans Q5 |
-| UDP bloqué sur un réseau | La fille ne se connecte pas | Utiliser la 4G pour le check-in, sinon plan B (ADR-0005) |
+| YouTube signale quand même (localisation ?) | La fille reçoit un mail de YouTube | Check-in physique au prochain retour, consigné dans Q5 |
+| Tailscale demande une CB ou change d'offre | Veille manuelle (runbook mensuel) | Plan B : IPv4 full-stack SFR + WireGuard (ADR-0001/0002) |
 
 ## Sécurité
-- Une clé par appareil. Révocation = suppression du pair dans wg-easy.
-- Le pair de la fille ne doit **pas** accéder au LAN familial. Restriction par règles de pare-feu sur l'hôte (seul le forward vers Internet est autorisé, pas vers 192.168.x.x), sauf l'hôte lui-même si nécessaire au DNS.
-- UI wg-easy : mot de passe fort, LAN seulement.
-- Mises à jour : runbook mensuel (OS de l'hôte, images épinglées après lecture des notes de version).
+- Policy en grants : la fille → `autogroup:internet` uniquement. Le parent → tout.
+- Révocation d'un appareil perdu : « Remove » dans la console d'admin.
+- Pas de port ouvert. Le companion écoute sur l'IP LAN du PC seulement.
+- Mises à jour : OS et tailscaled (APT, sécurité auto). Images Docker épinglées, mises à jour par runbook mensuel.
